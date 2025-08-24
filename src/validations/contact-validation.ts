@@ -7,7 +7,12 @@ export const ContactSchema = z.object({
 
 export const ContactImportRequestSchema = z.object({
   source: z.string().min(1, 'Source is required'),
-  data: z.array(ContactSchema).min(1, 'At least one contact is required'),
+  data: z.array(z.any()).refine((contacts) => {
+    return contacts.some(contact => {
+      const result = ContactSchema.safeParse(contact);
+      return result.success;
+    });
+  }, {
+    message: 'At least one valid contact is required'
+  })
 });
-
-export type ContactImportRequest = z.infer<typeof ContactImportRequestSchema>;

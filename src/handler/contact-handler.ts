@@ -1,10 +1,11 @@
 import { Context } from 'hono';
 import { uploadService } from '../services/upload-service';
-import { ContactImportRequest } from '../validations/contact-validation';
 import { accepted, badRequest, generalError } from '../utils/response-helper';
 import { IContact } from '../model/contact';
 import { logger } from '@/config/logger';
 import { httpRequestCounter, httpRequestDuration } from '../config/prometheus';
+import { ContactImportRequest } from '@/types/contact-import';
+import { ContactSchema } from '@/validations/contact-validation';
 
 export class ContactHandler {
   static async importContacts(c: Context) {
@@ -26,7 +27,12 @@ export class ContactHandler {
         source: source
       }));
 
-      const response = await uploadService.uploadContactsToStorage(contactsWithSource);
+      const validContacts = contactsWithSource.filter(contact => {
+      const result = ContactSchema.safeParse(contact);
+      return result.success;
+    });
+
+      const response = await uploadService.uploadContactsToStorage(validContacts);
 
       logger.info(`Contacts imported successfully for jobId: ${response.jobId}`);
       httpRequestCounter.inc({ method, status: 'success' });

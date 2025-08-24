@@ -1,4 +1,4 @@
-import { ContactSchema } from "@/validations/contact-validation";
+import { ContactImportRequestSchema, ContactSchema } from "@/validations/contact-validation";
 import supabase from "../config/supabase";
 import { IContact } from "../model/contact";
 import { logger } from '@/config/logger'; 
@@ -10,14 +10,12 @@ export const contactRepository = {
     const start = Date.now();
     if (contacts.length === 0) return;
 
-    const validatedContacts = contacts.map(contact => ContactSchema.parse(contact));
-
     try {
       insertOperationCounter.inc({ status: 'attempted' });
 
       const { data, error } = await supabase
         .from('contacts')
-        .upsert(validatedContacts)
+        .upsert(contacts)
         .select();
 
       if (error) {
@@ -60,8 +58,11 @@ export const contactRepository = {
       }
 
       const existingEmails = new Set<string>();
-      data?.forEach(record => existingEmails.add(record.email));
-
+      data?.forEach(record => {
+        const email = record.email?.trim();
+        existingEmails.add(email);
+      });
+      
       const duration = Date.now() - start;
       queryDuration.observe({ operation: 'findExistingEmails' }, duration / 1000);
       findOperationCounter.inc({ status: 'success' });

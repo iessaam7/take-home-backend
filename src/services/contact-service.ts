@@ -5,6 +5,7 @@ import { retryWithExponentialBackoff } from '../utils/retry-with-exponential-bac
 import { CONFIG } from '@/config/config';
 import { logger } from '@/config/logger';
 import { workerTaskCounter, workerTaskDuration } from '../config/prometheus';
+import { ContactSchema } from '@/validations/contact-validation';
 
 const { MAX_RETRIES, BATCH_SIZE } = CONFIG;
 
@@ -49,14 +50,19 @@ export class ContactService {
             );
             const newContacts = batch.filter(contact => !existingEmails.has(contact.email));
 
-            if (newContacts.length > 0) {
-                await retryWithExponentialBackoff(() => contactRepository.insertContacts(newContacts), maxRetries);
+            const validContacts = newContacts.filter(contact => {
+                const result = ContactSchema.safeParse(contact);
+                return result.success;
+            });
+
+            if (validContacts.length > 0) {
+                await retryWithExponentialBackoff(() => contactRepository.insertContacts(validContacts), maxRetries);
             }
 
             taskDuration({ task: 'processBatch' });
             workerTaskCounter.inc({ task: 'processBatch', jobId: jobId});
 
-            return newContacts.length;
+            return validContacts.length;
         } catch (error) {
             logger.error('Batch processing failed');
             taskDuration({ task: 'processBatch', jobId: jobId });

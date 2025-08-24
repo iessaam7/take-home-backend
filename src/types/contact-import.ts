@@ -1,6 +1,9 @@
 export interface ContactImportRequest {
-	source: string;
-	data: Record<string, unknown>[];
+  source: string;
+  data: Array<{
+    name: string;
+    email: string;
+  }>;
 }
 
 export interface ContactImportResponse {
