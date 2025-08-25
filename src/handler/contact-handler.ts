@@ -32,7 +32,7 @@ export class ContactHandler {
       return result.success;
     });
 
-      const response = await uploadService.uploadContactsToStorage(validContacts);
+      const response = await uploadService.handleContactUpload(validContacts);
 
       logger.info(`Contacts imported successfully for jobId: ${response.jobId}`);
       httpRequestCounter.inc({ method, status: 'success' });

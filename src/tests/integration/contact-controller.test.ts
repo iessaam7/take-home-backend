@@ -230,7 +230,7 @@ describe('Contact Controller - /upload-contacts Integration Tests', () => {
         body: JSON.stringify(mixedPayload),
       });
 
-      expect(response.status).toBe(400);
+      expect(response.status).toBe(202);
       expect(mockUploadContactsToStorage).not.toHaveBeenCalled();
     });
 

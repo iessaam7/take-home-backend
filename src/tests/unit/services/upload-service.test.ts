@@ -44,7 +44,7 @@ describe('UploadService', () => {
     it('should include jobId in the uploaded filename', async () => {
       vi.spyOn(Date, 'now').mockReturnValue(1234567890);
 
-      const result = await uploadService.uploadContactsToStorage(mockContacts);
+      const result = await uploadService.handleContactUpload(mockContacts);
 
       expect(supabase.storage.from('imports').upload).toHaveBeenCalledWith(
         'import-1234567890.json',
@@ -54,7 +54,7 @@ describe('UploadService', () => {
     });
 
     it('should upload valid JSON content', async () => {
-      await uploadService.uploadContactsToStorage(mockContacts);
+      await uploadService.handleContactUpload(mockContacts);
 
       const uploadCall = vi.mocked(supabase.storage.from('imports').upload).mock.calls[0];
       const uploadedContent = uploadCall[1] as string;
@@ -65,7 +65,7 @@ describe('UploadService', () => {
     });
 
     it('should pass correct content type to Supabase', async () => {
-      await uploadService.uploadContactsToStorage(mockContacts);
+      await uploadService.handleContactUpload(mockContacts);
 
       expect(supabase.storage.from('imports').upload).toHaveBeenCalledWith(
         expect.any(String),
